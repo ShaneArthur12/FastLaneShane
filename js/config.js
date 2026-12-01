@@ -1,6 +1,5 @@
-/* ========== CHANGE THE LEAD EMAIL HERE ==========
-   Every form submission is sent to this address through FormSubmit.
-   You can paste FormSubmit's private form id here instead of the email
-   after activation (Settings email from FormSubmit). Either value works.
+/* ========== WEB3FORMS ACCESS KEY ==========
+   Every form submission is sent through Web3Forms with this key.
+   The inbox is set in the Web3Forms dashboard, not in this file.
    ================================================= */
-window.ADVISOR_EMAIL = "shanearthur57@gmail.com";
+window.WEB3FORMS_ACCESS_KEY = "0682c8ed-6fd7-4c73-9cec-ec3c35a1fb16";

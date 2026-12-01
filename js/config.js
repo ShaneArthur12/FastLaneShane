@@ -3,4 +3,4 @@
    You can paste FormSubmit's private form id here instead of the email
    after activation (Settings email from FormSubmit). Either value works.
    ================================================= */
-window.ADVISOR_EMAIL = "shanesmith@bmwsch.com";
+window.ADVISOR_EMAIL = "shanearthur57@gmail.com";

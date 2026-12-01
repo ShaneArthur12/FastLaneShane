@@ -1,13 +1,7 @@
 (function () {
   "use strict";
 
-  var MAX_PHOTOS = 8;
-  var MAX_TOTAL_BYTES = 8.5 * 1024 * 1024;
-  var photos = [];
-  var photoChain = Promise.resolve();
-  var photosBusy = false;
   var sending = false;
-  var temporarilyDisabled = [];
 
   var form = document.getElementById("cna-form");
   var sendButton = document.getElementById("send");
@@ -16,20 +10,16 @@
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   }
 
-  function leadTarget() {
-    return String(window.ADVISOR_EMAIL || "").trim();
+  function accessKey() {
+    return String(window.WEB3FORMS_ACCESS_KEY || "").trim();
   }
 
   function configureForm() {
-    var target = leadTarget();
-    if (!target) {
-      sendButton.disabled = true;
-      var banner = document.getElementById("form-alert");
-      banner.hidden = false;
-      banner.textContent = "This form is missing ADVISOR_EMAIL in js/config.js.";
-      return;
-    }
-    form.action = "https://formsubmit.co/" + target;
+    if (accessKey()) return;
+    sendButton.disabled = true;
+    var banner = document.getElementById("form-alert");
+    banner.hidden = false;
+    banner.textContent = "This form is missing WEB3FORMS_ACCESS_KEY in js/config.js.";
   }
 
   function setPanelOpen(panel, open) {
@@ -224,177 +214,7 @@
     });
   }
 
-  function formatBytes(bytes) {
-    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
-    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-  }
-
-  function setPhotoStatus(message) {
-    var el = document.getElementById("photo-status");
-    if (message) {
-      el.textContent = message;
-      return;
-    }
-    if (photosBusy) {
-      el.textContent = "Resizing photos on your phone…";
-      return;
-    }
-    if (!photos.length) {
-      el.textContent = "";
-      return;
-    }
-    var bytes = photos.reduce(function (sum, photo) {
-      return sum + photo.file.size;
-    }, 0);
-    el.textContent =
-      photos.length +
-      (photos.length === 1 ? " photo ready · about " : " photos ready · about ") +
-      formatBytes(bytes) +
-      " after resizing";
-  }
-
-  function renderThumbs() {
-    var list = document.getElementById("thumbs");
-    list.replaceChildren();
-    photos.forEach(function (photo, index) {
-      var item = document.createElement("li");
-      item.className = "thumb";
-      var img = document.createElement("img");
-      img.src = photo.url;
-      img.alt = "Trade photo " + (index + 1);
-      var remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "thumb-remove";
-      remove.setAttribute("aria-label", "Remove photo " + (index + 1));
-      remove.textContent = "×";
-      remove.addEventListener("click", function () {
-        removePhoto(photo.id);
-      });
-      item.append(img, remove);
-      list.append(item);
-    });
-    setPhotoStatus();
-  }
-
-  function syncPhotoInput() {
-    var input = document.getElementById("trade-photos");
-    var transfer = new DataTransfer();
-    photos.forEach(function (photo) {
-      transfer.items.add(photo.file);
-    });
-    input.files = transfer.files;
-  }
-
-  function removePhoto(id) {
-    var index = photos.findIndex(function (photo) {
-      return photo.id === id;
-    });
-    if (index === -1) return;
-    URL.revokeObjectURL(photos[index].url);
-    photos.splice(index, 1);
-    syncPhotoInput();
-    renderThumbs();
-  }
-
-  function renderBitmap(bitmap, maxEdge, quality) {
-    var scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-    var width = Math.max(1, Math.round(bitmap.width * scale));
-    var height = Math.max(1, Math.round(bitmap.height * scale));
-    var canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    var ctx = canvas.getContext("2d", { alpha: false });
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    return new Promise(function (resolve, reject) {
-      canvas.toBlob(
-        function (blob) {
-          if (!blob) reject(new Error("encode"));
-          else resolve(blob);
-        },
-        "image/jpeg",
-        quality
-      );
-    });
-  }
-
-  async function compressImage(file, index) {
-    var bitmap;
-    try {
-      bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    } catch (err) {
-      bitmap = await createImageBitmap(file);
-    }
-    try {
-      var blob = await renderBitmap(bitmap, 1600, 0.72);
-      if (blob.size > 700 * 1024) blob = await renderBitmap(bitmap, 1280, 0.62);
-      if (blob.size > 700 * 1024) blob = await renderBitmap(bitmap, 1024, 0.55);
-      var base = file.name
-        .replace(/\.[^.]+$/, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 32);
-      return new File([blob], (base || "trade-photo") + "-" + index + ".jpg", {
-        type: "image/jpeg",
-        lastModified: Date.now(),
-      });
-    } finally {
-      if (bitmap.close) bitmap.close();
-    }
-  }
-
-  async function ingestPhotos(fileList) {
-    var incoming = Array.from(fileList || []);
-    if (!incoming.length) return;
-    var notes = [];
-    photosBusy = true;
-    setPhotoStatus();
-    for (var i = 0; i < incoming.length; i += 1) {
-      var file = incoming[i];
-      if (photos.length >= MAX_PHOTOS) {
-        notes.push("8 photos is the limit for one email.");
-        break;
-      }
-      if (!file.type || file.type.indexOf("image/") !== 0) {
-        notes.push(file.name + " is not an image, so it was skipped.");
-        continue;
-      }
-      if (file.size > 30 * 1024 * 1024) {
-        notes.push(file.name + " is too large to resize here.");
-        continue;
-      }
-      try {
-        var compressed = await compressImage(file, photos.length + 1);
-        photos.push({
-          id: Date.now().toString(36) + photos.length,
-          file: compressed,
-          url: URL.createObjectURL(compressed),
-        });
-      } catch (err) {
-        notes.push("Couldn't read " + file.name + ". Try a JPG.");
-      }
-    }
-    photosBusy = false;
-    syncPhotoInput();
-    renderThumbs();
-    if (notes.length) setPhotoStatus(notes.join(" "));
-  }
-
-  function bindPhotos() {
-    var input = document.getElementById("trade-photos");
-    input.addEventListener("change", function () {
-      var picked = Array.from(input.files || []);
-      photoChain = photoChain
-        .then(function () {
-          return ingestPhotos(picked);
-        })
-        .catch(function () {
-          photosBusy = false;
-          setPhotoStatus("Couldn't resize those photos. Try a JPG.");
-        });
-    });
+  function bindVin() {
     var vin = document.getElementById("vin");
     var vinCount = document.getElementById("vin-count");
     function updateVin() {
@@ -492,15 +312,6 @@
       if (miles && !/^\d{1,6}$/.test(miles)) {
         errors.push({ id: "trade-miles", message: "Enter the mileage as a number." });
       }
-      var bytes = photos.reduce(function (sum, photo) {
-        return sum + photo.file.size;
-      }, 0);
-      if (bytes > MAX_TOTAL_BYTES) {
-        errors.push({
-          id: "trade-photos",
-          message: "Those photos are still over the email limit. Remove one or two.",
-        });
-      }
     }
 
     var seen = new Set();
@@ -583,66 +394,57 @@
     });
   }
 
-  function restoreDisabledFields() {
-    temporarilyDisabled.splice(0).forEach(function (el) {
-      el.disabled = false;
-    });
+  function normalizedName() {
+    return valueOf("name").replace(/[\r\n]+/g, " ").trim();
   }
 
-  function preparePayload() {
-    form.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"], textarea').forEach(
-      function (el) {
-        if (el.disabled || el.name === "_honey") return;
-        el.value = el.value.trim();
+  function thanksLocation(name) {
+    var first = name.split(/\s+/)[0] || "";
+    if (first.length > 40) first = first.slice(0, 40);
+    if (!first) return "thanks.html";
+    return "thanks.html?name=" + encodeURIComponent(first);
+  }
+
+  function buildPayload(name) {
+    var payload = {
+      access_key: accessKey(),
+      subject: "New @fastlaneshane Lead — " + name,
+      from_name: "FastLaneShane Landing Page",
+    };
+
+    form.querySelectorAll("input, select, textarea").forEach(function (el) {
+      if (el.id === "incentives-field") {
+        var picked = Array.from(form.querySelectorAll(".incentive:checked")).map(function (box) {
+          return box.value;
+        });
+        if (picked.length) payload.Incentives = picked.join(", ");
+        return;
       }
-    );
+      if (!el.name || el.disabled || el.matches(":disabled") || el.name === "botcheck") return;
+      if ((el.type === "radio" || el.type === "checkbox") && !el.checked) return;
+      if (el.type === "file" || el.type === "submit" || el.type === "button") return;
 
-    var name = valueOf("name").replace(/[\r\n]+/g, " ");
-    document.getElementById("name").value = name;
-    document.getElementById("lead-subject").value = "New @fastlaneshane Lead — " + name;
+      var value = String(el.value || "").trim();
+      if (el.id === "name") value = name;
+      if (el.id === "vin") value = value.replace(/\s+/g, "").toUpperCase();
+      if (el.hasAttribute("data-money") && value) value = cleanMoney(value);
+      if (!value) return;
 
-    var email = valueOf("email");
-    var reply = document.getElementById("lead-replyto");
-    if (email) {
-      reply.disabled = false;
-      reply.value = email;
-    } else {
-      reply.value = "";
-      reply.disabled = true;
-    }
-
-    var next = new URL("thanks.html", window.location.href);
-    var first = name.split(/\s+/)[0];
-    if (first) next.searchParams.set("name", first.slice(0, 40));
-    document.getElementById("lead-next").value = next.href;
-
-    var picked = Array.from(form.querySelectorAll(".incentive:checked")).map(function (el) {
-      return el.value;
-    });
-    var incentives = document.getElementById("incentives-field");
-    if (picked.length) {
-      incentives.disabled = false;
-      incentives.value = picked.join(", ");
-    } else {
-      incentives.value = "";
-      incentives.disabled = true;
-    }
-
-    form.querySelectorAll("[data-money]").forEach(function (el) {
-      if (el.disabled) return;
-      if (el.value.trim()) el.value = cleanMoney(el.value);
+      payload[el.name] = value;
+      if (el.id === "email") payload.replyto = value;
     });
 
-    var vin = document.getElementById("vin");
-    if (!vin.disabled && vin.value) vin.value = vin.value.replace(/\s+/g, "").toUpperCase();
+    payload.botcheck = false;
+    return payload;
+  }
 
-    form.querySelectorAll("[data-omit-empty]").forEach(function (el) {
-      if (el.disabled) return;
-      if (!String(el.value || "").trim()) {
-        el.disabled = true;
-        temporarilyDisabled.push(el);
-      }
-    });
+  function showFormAlert(message) {
+    var banner = document.getElementById("form-alert");
+    var text = document.createElement("p");
+    text.textContent = message;
+    banner.replaceChildren(text);
+    banner.hidden = false;
+    banner.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
   }
 
   function setSending(isSending) {
@@ -651,53 +453,73 @@
     sendButton.textContent = isSending ? "Sending…" : "Send to Shane";
   }
 
+  function sendLead(payload, name) {
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () {
+      controller.abort();
+    }, 15000);
+
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+      .then(function (response) {
+        return response.json().then(
+          function (data) {
+            return { response: response, data: data || {} };
+          },
+          function () {
+            return { response: response, data: {} };
+          }
+        );
+      })
+      .then(function (result) {
+        if (result.response.ok && result.data.success) {
+          window.location.assign(thanksLocation(name));
+          return;
+        }
+        setSending(false);
+        showFormAlert("The send didn't go through. Check your connection and try again.");
+      })
+      .catch(function (err) {
+        setSending(false);
+        if (err && err.name === "AbortError") {
+          showFormAlert("The send timed out. Check your connection and try again.");
+          return;
+        }
+        showFormAlert("The send didn't go through. Check your connection and try again.");
+      })
+      .finally(function () {
+        window.clearTimeout(timer);
+      });
+  }
+
   function bindSubmit() {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (sending) return;
+      clearErrors();
+      var errors = validate();
+      if (errors.length) {
+        showErrors(errors);
+        return;
+      }
+      var bot = document.getElementById("lead-botcheck");
+      if (bot && bot.checked) return;
+
+      var name = normalizedName();
+      document.getElementById("name").value = name;
+      if (!accessKey()) {
+        showFormAlert("This form is missing WEB3FORMS_ACCESS_KEY in js/config.js.");
+        return;
+      }
       setSending(true);
-      photoChain
-        .then(function () {
-          clearErrors();
-          var errors = validate();
-          if (errors.length) {
-            setSending(false);
-            showErrors(errors);
-            return;
-          }
-          if (form.action.indexOf("formsubmit.co") === -1) {
-            setSending(false);
-            showErrors([
-              {
-                id: "name",
-                message: "Couldn't send this from the page. Message Shane on TikTok @fastlaneshane.",
-              },
-            ]);
-            return;
-          }
-          preparePayload();
-          window.setTimeout(function () {
-            if (!sending) return;
-            restoreDisabledFields();
-            setSending(false);
-            showErrors([
-              {
-                id: "name",
-                message: "The send didn't go through. Check your connection and try again.",
-              },
-            ]);
-          }, 60000);
-          form.submit();
-        })
-        .catch(function () {
-          setSending(false);
-          showErrors([
-            {
-              id: "trade-photos",
-              message: "Couldn't prepare the photos. Remove them and try again, or send without photos.",
-            },
-          ]);
-        });
+      sendLead(buildPayload(name), name);
     });
 
     form.addEventListener("input", function (event) {
@@ -717,8 +539,7 @@
 
   window.addEventListener("pageshow", function (event) {
     if (!event.persisted) return;
-    restoreDisabledFields();
-    if (leadTarget()) setSending(false);
+    if (accessKey()) setSending(false);
   });
 
   configureForm();
@@ -726,7 +547,7 @@
   bindJumps();
   renderInventory();
   bindInquire();
-  bindPhotos();
+  bindVin();
   bindSubmit();
   setPanelOpen(document.getElementById("trade"), false);
 })();

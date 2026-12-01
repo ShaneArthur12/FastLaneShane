@@ -129,21 +129,15 @@
             <p class="callout">JavaScript is required to send this form. Reach Shane on TikTok @fastlaneshane.</p>
           </noscript>
 
-          <form id="cna-form" method="POST" enctype="multipart/form-data" action="" novalidate>
-            <!-- FormSubmit fields. Do not rename _subject, _template, _captcha, _honey, or attachment. -->
-            <input type="hidden" name="_subject" id="lead-subject" value="New @fastlaneshane Lead" />
-            <input type="hidden" name="_template" value="table" />
-            <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" name="_next" id="lead-next" value="" />
-            <input type="hidden" name="_replyto" id="lead-replyto" value="" disabled />
+          <form id="cna-form" method="POST" novalidate>
             <input
-              type="text"
-              name="_honey"
-              id="lead-honey"
-              autocomplete="off"
+              type="checkbox"
+              name="botcheck"
+              id="lead-botcheck"
+              class="hidden"
+              style="display:none"
               tabindex="-1"
-              aria-hidden="true"
-              style="display: none"
+              autocomplete="off"
             />
 
             <div id="form-alert" class="form-alert" role="alert" hidden></div>
@@ -440,7 +434,7 @@
                   <span class="section-copy">
                     <span class="section-kicker">Optional</span>
                     <span class="section-title">Trade-in</span>
-                    <span class="section-sub">Have a trade-in? Tap to add details &amp; photos</span>
+                    <span class="section-sub">Have a trade-in? Tap to add details</span>
                   </span>
                   <svg class="chevron" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
                     <path
@@ -611,24 +605,10 @@
                       data-omit-empty
                     ></textarea>
                   </div>
-                  <div class="field">
-                    <label for="trade-photos">Trade-in photos</label>
-                    <p class="hint">
-                      Exterior, interior, odometer, or VIN sticker — optional. Photos are resized on your phone
-                      before sending.
-                    </p>
-                    <input
-                      id="trade-photos"
-                      class="file-input"
-                      type="file"
-                      name="attachment"
-                      accept="image/*"
-                      multiple
-                    />
-                    <p class="hint photo-status" id="photo-status" aria-live="polite"></p>
-                    <ul class="thumbs" id="thumbs"></ul>
-                    <p class="field-error" id="trade-photos-error" hidden></p>
-                  </div>
+                  <p class="hint trade-photo-note">
+                    Have photos of your trade? Submit your details here and Shane will text or DM you so you can
+                    send them straight from your phone.
+                  </p>
                   <button type="button" class="btn btn-ghost" id="trade-remove">Don't include a trade-in</button>
                 </fieldset>
               </div>

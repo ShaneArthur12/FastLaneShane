@@ -1,6 +1,6 @@
 # Shane Smith · @fastlaneshane
 
-Mobile-first bio link for Shane Smith, Client Advisor at BMW of Schererville. TikTok visitors can look at featured vehicles and send a short customer-needs note, with an optional trade-in and photos. Submissions are emailed to Shane so he can enter the lead in VinSolutions.
+Mobile-first bio link for Shane Smith, Client Advisor at BMW of Schererville. TikTok visitors can look at featured vehicles and send a short customer-needs note, with an optional trade-in. Submissions are emailed to Shane so he can enter the lead in VinSolutions.
 
 The site is static HTML, CSS, and JavaScript. There is no build step and no server to run in production.
 
@@ -12,37 +12,23 @@ From this folder:
 python3 -m http.server 47231
 ```
 
-Open `http://127.0.0.1:47231`. Do not open `index.html` as a file from the desktop. The form posts to FormSubmit, and that works from a real web address (including this local server).
+Open `http://127.0.0.1:47231`. Do not open `index.html` as a file from the desktop. The form sends JSON with `fetch` to Web3Forms, and that works from this local server.
 
 ## Where leads go
 
-Every submission is posted to [FormSubmit](https://formsubmit.co) for the address in `js/config.js`:
+Every submission is posted to [Web3Forms](https://web3forms.com) with the access key in `js/config.js`:
 
 ```js
-window.ADVISOR_EMAIL = "shanesmith@bmwsch.com";
+window.WEB3FORMS_ACCESS_KEY = "0682c8ed-6fd7-4c73-9cec-ec3c35a1fb16";
 ```
 
-That is the only place the inbox is set. Change it there if the mailbox moves. A new address has to be activated once (below). After FormSubmit emails you a private form id, you can paste that id here instead of the plain address.
+The inbox is configured on that Web3Forms key. This repository does not store an email address. Change the key in `js/config.js` if the form moves to a different Web3Forms inbox.
 
-The form uses `multipart/form-data`. Trade photos are resized in the browser, then sent as email attachments (`attachment`). The message uses FormSubmit’s table template, a honeypot field named `_honey`, and this subject:
+The page posts JSON to `https://api.web3forms.com/submit`. Empty optional fields are left out. The subject is:
 
 `New @fastlaneshane Lead — Customer Name`
 
-Empty optional fields are left out of the email. Reply-To is set when the customer includes an email.
-
-## One-time FormSubmit activation
-
-Do this before putting the link in the TikTok bio. The first submission to a new address does not arrive as a lead.
-
-1. Open the published site (or the local preview).
-2. Send a test with your name and phone. A trade photo is worth including once, so you can see the attachment.
-3. Check `shanesmith@bmwsch.com`, including spam or junk, for an email from FormSubmit.
-4. Click the activation link in that email. You only do this once per address.
-5. Submit one more test. You should get a table-style email with the subject above. Photos, if you attached any, are on that same email.
-
-Until that activation click happens, FormSubmit will not deliver customer notes.
-
-Captcha is off (`_captcha` = `false` in `index.html`) so someone on a phone can finish without an extra step. The honeypot is the spam check. If junk mail shows up later, change that hidden value to `true`. Captcha adds a step and is a rough fit for TikTok traffic.
+`from_name` is `FastLaneShane Landing Page`. `replyto` is set when the customer includes an email. A honeypot checkbox named `botcheck` is the spam check. Trade photos are not uploaded here. The trade section tells the customer that Shane will text or DM them so they can send photos from their phone.
 
 ## Update featured vehicles
 
@@ -71,11 +57,9 @@ To publish from a `/docs` folder instead, move `index.html`, `thanks.html`, `fav
 3. Leave the build command empty. There is nothing to compile. Output is the project root.
 4. Deploy, then put the Vercel URL in the TikTok bio.
 
-Run the FormSubmit activation test on the live URL before sharing it.
-
 ## What Shane receives
 
-A table he can read while typing the lead into VinSolutions. Filled fields only, in this order when the customer used them:
+Filled fields only, in this order when the customer used them:
 
 - Name, Phone, Email, Preferred Contact, Best Time, ZIP Code
 - Vehicle of Interest, Condition, Situation, Purchase Method
@@ -83,11 +67,8 @@ A table he can read while typing the lead into VinSolutions. Filled fields only,
 - Top Priorities, Annual Miles, EV / Plug-In Charging
 - Incentives (one line: loyalty, conquest, corporate / employer, military, business or fleet)
 - Trade year, make, model, VIN, mileage, ownership, lender, payment, payoff, lease end, condition notes
-- Photo attachments, already compressed
 
-This page does not log into the CRM. It only sends the email.
-
-Customers can send up to 8 photos. The phone resizes them (long edge 1600px or less, JPEG) so the set stays under FormSubmit’s 10MB attachment cap. Guidance on the form: exterior, interior, odometer, or VIN sticker — optional.
+This page does not log into the CRM. It only sends the email. Photos of a trade are not attached. Shane follows up by text or DM so the customer can send those from their phone.
 
 ## Font
 

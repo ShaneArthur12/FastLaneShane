@@ -822,68 +822,8 @@ fieldset.has-error .pill span {
   font-size: 13px;
 }
 
-.file-input {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  color: var(--silver);
-  font-family: inherit;
-  font-size: 14px;
-}
-
-.file-input::file-selector-button {
-  margin-right: 12px;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--text);
-  color: #12141a;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.thumbs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.thumb {
-  position: relative;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #0b0c0f;
-}
-
-.thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.thumb-remove {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.72);
-  color: #fff;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.photo-status:empty {
-  display: none;
+.trade-photo-note {
+  margin-top: 16px;
 }
 
 .send {

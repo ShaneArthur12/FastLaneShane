@@ -8,6 +8,8 @@
    milesLabel                   Exactly what to show, e.g. "12,272 miles"
    paint                        Two hex colors for the finish swatch (not a photo)
    ink                          Text color on that swatch. Light paint needs dark ink.
+   image                        Optional relative photo, e.g. "images/car.jpg"
+   url                          Optional dealer listing. Shown as a link when set.
    headline                     Optional bold line under the price
    details                      Short factual bullets
    inquireLabel                 Optional. Overrides the text written into the form.
@@ -34,6 +36,29 @@ window.FEATURED_VEHICLES = [
     ],
   },
   {
+    year: 2025,
+    make: "Mercedes-Benz",
+    model: "C 300 4MATIC",
+    condition: "Pre-Owned",
+    color: "Black / AMG Black",
+    price: 34434,
+    milesLabel: "21,728 miles",
+    paint: ["#14161a", "#2a2e36"],
+    ink: "#f4f6f8",
+    image: "images/2025-mercedes-benz-c300.jpg",
+    url: "https://www.bmwofschererville.com/inventory/used-2025-mercedes-benz-c-class-c-300-4matic%C2%AE-4d-sedan-w1kaf4hb0sr241268/",
+    headline: "Accident-free",
+    details: [
+      "Stock P7284A",
+      "255 HP turbo",
+      "4MATIC AWD",
+      "Heated MB-Tex seats",
+      "11.9\" MBUX display",
+      "Power moonroof",
+      "Hands-free trunk",
+    ],
+  },
+  {
     year: 2023,
     make: "Porsche",
     model: "Macan",
@@ -44,5 +69,27 @@ window.FEATURED_VEHICLES = [
     paint: ["#f7f7f5", "#d5dae1"],
     ink: "#1a1c20",
     details: ["Clean Carfax", "2 keys", "Ships to all 48 states"],
+  },
+  {
+    year: 2022,
+    make: "Subaru",
+    model: "Forester Wilderness",
+    condition: "Pre-Owned",
+    color: "Crystal White Pearl / Gray StarTex",
+    price: 19983,
+    milesLabel: "90,263 miles",
+    paint: ["#f4f6f4", "#d5d8dc"],
+    ink: "#1a1c20",
+    image: "images/2022-subaru-forester-wilderness.jpg",
+    url: "https://www.bmwofschererville.com/inventory/used-2022-subaru-forester-wilderness-awd-4d-sport-utility-jf2skamc2nh408961/",
+    headline: "Stock 26678A",
+    details: [
+      "9.2\" ground clearance",
+      "X-MODE",
+      "Panoramic moonroof",
+      "Heated StarTex seats",
+      "Starlink navigation",
+      "Apple CarPlay",
+    ],
   },
 ];

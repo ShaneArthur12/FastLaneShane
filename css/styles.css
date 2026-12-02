@@ -441,6 +441,26 @@ h2 {
   font-weight: 650;
 }
 
+.car-photo {
+  display: block;
+  width: calc(100% - 24px);
+  aspect-ratio: 4 / 3;
+  height: auto;
+  margin: 12px 12px 0;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 16px;
+  background: #0b0c0f;
+}
+
+.car-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
 .car-body {
   display: flex;
   flex-direction: column;

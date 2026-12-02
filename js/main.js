@@ -115,18 +115,30 @@
       var article = document.createElement("article");
       article.className = "car";
 
-      var swatch = document.createElement("div");
-      swatch.className = "swatch";
-      swatch.style.background = paintStyle(car);
-      swatch.style.color = safeHex(car.ink, "#f4f6f8");
+      var media;
+      if (car.image) {
+        media = document.createElement("img");
+        media.className = "car-photo";
+        media.src = car.image;
+        media.alt = [car.year, car.make, car.model].filter(Boolean).join(" ");
+        media.width = 1024;
+        media.height = 768;
+        media.loading = "lazy";
+        media.decoding = "async";
+      } else {
+        media = document.createElement("div");
+        media.className = "swatch";
+        media.style.background = paintStyle(car);
+        media.style.color = safeHex(car.ink, "#f4f6f8");
 
-      var finish = document.createElement("span");
-      finish.className = "swatch-kicker";
-      finish.textContent = "Finish";
-      var colorName = document.createElement("span");
-      colorName.className = "swatch-name";
-      colorName.textContent = car.color || "Color on request";
-      swatch.append(finish, colorName);
+        var finish = document.createElement("span");
+        finish.className = "swatch-kicker";
+        finish.textContent = "Finish";
+        var colorName = document.createElement("span");
+        colorName.className = "swatch-name";
+        colorName.textContent = car.color || "Color on request";
+        media.append(finish, colorName);
+      }
 
       var body = document.createElement("div");
       body.className = "car-body";
@@ -173,6 +185,16 @@
         body.append(list);
       }
 
+      if (car.url) {
+        var listing = document.createElement("a");
+        listing.className = "car-link";
+        listing.href = car.url;
+        listing.target = "_blank";
+        listing.rel = "noopener noreferrer";
+        listing.textContent = "View dealer listing";
+        body.append(listing);
+      }
+
       var spacer = document.createElement("div");
       spacer.className = "car-spacer";
       spacer.setAttribute("aria-hidden", "true");
@@ -183,7 +205,7 @@
       button.dataset.inquire = label;
       body.append(spacer, button);
 
-      article.append(swatch, body);
+      article.append(media, body);
       root.append(article);
     });
   }

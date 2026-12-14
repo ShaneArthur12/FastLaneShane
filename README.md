@@ -32,7 +32,7 @@ The page posts JSON to `https://api.web3forms.com/submit`. Empty optional fields
 
 ## Update featured vehicles
 
-Edit the list in `js/inventory.js`. Save and refresh. Each car is one object: year, make, model, color, price (a number — `140540` displays as `$140,540`), `milesLabel`, two `paint` hex colors for the finish swatch, `ink` for the text on that swatch, an optional `image` (a relative path such as `images/car.jpg`), an optional `url` for the dealer listing, an optional `headline`, and `details` bullets.
+Edit the list in `js/inventory.js`. Save and refresh. Each car is one object: year, make, model, color, price (a number — `132405` displays as `$132,405`), `milesLabel`, two `paint` hex colors for the finish swatch, `ink` for the text on that swatch, an optional `image` (a relative path such as `images/car.jpg`), an optional `url` for the dealer listing, an optional `headline`, and `details` bullets.
 
 “Inquire About This Vehicle” scrolls to the form and fills **Vehicle of interest** with the year, make, model, and color.
 

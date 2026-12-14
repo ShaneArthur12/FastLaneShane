@@ -4,7 +4,7 @@
 
    year, make, model, color     Shown on the card and copied into the form
    condition                    Short label, usually "Pre-Owned" or "New"
-   price                        Number. 140540 displays as $140,540
+   price                        Number. 132405 displays as $132,405
    milesLabel                   Exactly what to show, e.g. "12,272 miles"
    paint                        Two hex colors for the finish swatch (not a photo)
    ink                          Text color on that swatch. Light paint needs dark ink.
@@ -21,7 +21,7 @@ window.FEATURED_VEHICLES = [
     model: "M5 Touring",
     condition: "Pre-Owned",
     color: "Storm Bay Metallic",
-    price: 140540,
+    price: 132405,
     milesLabel: "12,272 miles",
     paint: ["#12343c", "#2a6d78"],
     ink: "#f4f6f8",
@@ -64,7 +64,7 @@ window.FEATURED_VEHICLES = [
     model: "Macan",
     condition: "Pre-Owned",
     color: "White",
-    price: 38072,
+    price: 35965,
     milesLabel: "47K miles",
     paint: ["#f7f7f5", "#d5dae1"],
     ink: "#1a1c20",
